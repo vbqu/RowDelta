@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="author" content="vbqu" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+  />
+  <title>RowDelta · vbqu</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #172e32;
+      background: #f4f7f5;
+      font:
+        15px/1.48 system-ui,
+        sans-serif;
+    }
+    main {
+      width: min(1120px, 93%);
+      margin: auto;
+    }
+    header,
+    .row,
+    footer,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      height: 78px;
+      border-bottom: 1px solid #d5dfda;
+    }
+    .logo {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #114f45;
+      color: #aeffca;
+      font: bold 22px monospace;
+    }
+    header b {
+      font-size: 22px;
+      letter-spacing: -0.9px;
+    }
+    small,
+    footer {
+      color: #58726d;
+      font-size: 13px;
+    }
+    .push {
+      margin-left: auto;
+    }
+    h1 {
+      font-size: clamp(28px, 4vw, 48px);
+      letter-spacing: -0.055em;
+      line-height: 1.13;
+      margin: 30px 0 7px;
+    }
+    p {
+      margin: 0 0 23px;
+      color: #516d67;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      background: white;
+      color: inherit;
+      padding: 9px 13px;
+      border: 1px solid #c9d6d0;
+      border-radius: 8px;
+      cursor: pointer;
+      min-width: 0;
+      max-width: 100%;
+    }
+    button:hover {
+      background: #e2eee8;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .primary {
+      color: white;
+      background: #114f45;
+      border-color: #114f45;
+    }
+    .primary:hover {
+      background: #09695b;
+    }
+    .sources {
+      display: grid;
+      grid-template-columns: 1fr 1fr minmax(160px, 0.65fr);
+      gap: 14px;
+    }
+    .file {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      text-align: left;
+      border: 1px dashed #90aba1;
+      padding: 16px;
+      min-width: 0;
+      background: #fff;
+      border-radius: 12px;
+    }
+    .file span {
+      flex: 1;
+      overflow: hidden;
+    }
+    .file b {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .file em {
+      font-size: 22px;
+      font-style: normal;
+      color: #147967;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 0;
+    }
+    select {
+      display: block;
+      width: 100%;
+      margin-top: 5px;
+      font-size: 15px;
+    }
+    section {
+      margin-top: 20px;
+      border-radius: 15px;
+      background: white;
+      border: 1px solid #d5dfda;
+      overflow: hidden;
+    }
+    nav {
+      padding: 14px;
+      gap: 6px;
+    }
+    nav button {
+      padding: 7px 10px;
+      border-color: transparent;
+      font-size: 14px;
+    }
+    nav .on {
+      background: #e5efeb;
+      color: #114f45;
+      font-weight: bold;
+    }
+    input {
+      cursor: text;
+    }
+    .scroll {
+      overflow: auto;
+      max-height: 52vh;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+    th,
+    td {
+      border-bottom: 1px solid #e6ebe8;
+      padding: 13px 17px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      min-width: 110px;
+      max-width: 360px;
+      vertical-align: top;
+    }
+    th {
+      background: #eef3f1;
+      color: #4b655d;
+      font-size: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    td:first-child {
+      width: 120px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 650;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #eceef0;
+      color: #535963;
+    }
+    .Added,
+    ins {
+      background: #dcf6e5;
+      color: #085738;
+    }
+    .Removed,
+    del {
+      background: #ffebe8;
+      color: #963326;
+    }
+    .Changed {
+      background: #fff0ce;
+      color: #77470b;
+    }
+    ins,
+    del {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-right: 6px;
+      text-decoration: none;
+    }
+    del {
+      text-decoration: line-through;
+    }
+    #pager {
+      padding: 12px 18px;
+      font-size: 13px;
+    }
+    #info {
+      margin: 12px 0 0;
+      color: #40615a;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+    #info.error {
+      color: #a12716;
+    }
+    footer {
+      padding: 17px 0;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 740px) {
+      .sources {
+        grid-template-columns: 1fr 1fr;
+      }
+      .sources label {
+        grid-column: span 2;
+      }
+      .file {
+        padding: 10px;
+        gap: 5px;
+      }
+      header {
+        gap: 7px;
+        height: auto;
+        padding: 16px 0;
+      }
+      header small {
+        display: none;
+      }
+      header button {
+        padding: 8px;
+        font-size: 13px;
+      }
+      header b {
+        font-size: 18px;
+      }
+      nav input {
+        width: 100%;
+      }
+      td,
+      th {
+        padding: 9px;
+      }
+      #pager {
+        gap: 5px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <span class="logo">Δ</span><b>RowDelta</b><small>by vbqu</small
+      ><button class="push" id="demo">Demo</button
+      ><button class="primary" id="save">Export CSV</button>
+    </header>
+    <h1>What changed between exports?</h1>
+    <p>Match records by a unique column, even when the rows move.</p>
+    <div class="sources">
+      <button class="file" id="before">
+        <span><small>BEFORE</small><b id="a">Choose a CSV</b></span
+        ><em>↥</em>
+      </button>
+      <button class="file" id="after">
+        <span><small>AFTER</small><b id="b">Choose a CSV</b></span
+        ><em>↥</em>
+      </button>
+      <label>Match rows by<select id="key"></select></label>
+    </div>
+    <input id="picker" type="file" accept=".csv,.tsv,.txt" hidden />
+    <div id="info" role="status"></div>
+    <section id="results">
+      <nav id="tabs"></nav>
+      <div class="scroll">
+        <table>
+          <thead id="head"></thead>
+          <tbody id="body"></tbody>
+        </table>
+      </div>
+      <div class="row" id="pager">
+        <span id="range"></span><button class="push" id="prev">Previous</button
+        ><button id="next">Next</button>
+      </div>
+    </section>
+    <footer>
+      RowDelta / vbqu<span class="push">Local files · no uploads</span>
+    </footer>
+  </main>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    function el(tag, text, cls = "") {
+      const e = document.createElement(tag);
+      e.className = cls;
+      e.textContent = text;
+      return e;
+    }
+    function parse(raw) {
+      const s = raw.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+      let counts = [0, 0, 0],
+        quoted = false;
+      const choices = [",", ";", "\t"];
+      for (const ch of s) {
+        if (ch === '"') quoted = !quoted;
+        else if (!quoted) {
+          if (ch === "\n") break;
+          const n = choices.indexOf(ch);
+          if (n >= 0) counts[n]++;
+        }
+      }
+      const sep = choices[counts.indexOf(Math.max(...counts))];
+      const lines = [];
+      let row = [],
+        value = "",
+        inside = false,
+        closed = false;
+      for (let i = 0; i <= s.length; i++) {
+        const c = s[i] ?? "\n";
+        if (inside) {
+          if (c === '"') {
+            if (s[i + 1] === '"') {
+              value += '"';
+              i++;
+            } else {
+              inside = false;
+              closed = true;
+            }
+          } else value += c;
+        } else if (c === sep || c === "\n") {
+          if (row.length >= 150) throw Error("Use at most 150 columns.");
+          if (c === sep || row.length || value !== "" || closed)
+            row.push(value);
+          value = "";
+          closed = false;
+          if (c === "\n" && row.length) {
+            if (lines.length >= 50001)
+              throw Error("Use at most 50,000 records.");
+            lines.push(row);
+            row = [];
+          }
+        } else if (c === '"' && !value && !closed) inside = true;
+        else if (closed || c === '"')
+          throw Error(
+            "Check the quotes near record " + (lines.length + 1) + ".",
+          );
+        else value += c;
+      }
+      if (inside || !lines.length)
+        throw Error("Empty file or unfinished quoted field.");
+      const header = lines.shift().map((x) => x.trim());
+      if (header.includes("") || new Set(header).size !== header.length)
+        throw Error("Headers must be unique and nonempty.");
+      return {
+        header,
+        rows: lines.map((r, i) => {
+          if (r.length !== header.length)
+            throw Error("Wrong field count at record " + (i + 1) + ".");
+          return Object.assign(
+            Object.create(null),
+            Object.fromEntries(header.map((h, n) => [h, r[n]])),
+          );
+        }),
+      };
+    }
+    function indexBy(table, key, side) {
+      const m = new Map();
+      for (const r of table.rows) {
+        if (!r[key].trim() || m.has(r[key]))
+          throw Error(
+            side +
+              " contains a blank or duplicate key. Choose a unique column.",
+          );
+        m.set(r[key], r);
+      }
+      return m;
+    }
+    let tables = [],
+      demo = true,
+      side = 0,
+      data = [],
+      columns = [],
+      page = 0,
+      filter = "Changes",
+      visible = [];
+    const find = el("input", "");
+    find.type = "search";
+    find.placeholder = "Search either version";
+    find.className = "push";
+    find.setAttribute("aria-label", find.placeholder);
+    const categories = ["Changes", "Added", "Removed", "Changed", "Unchanged"];
+    function info(text, error = false) {
+      $("info").textContent = text;
+      $("info").className = error ? "error" : "";
+    }
+    function hide() {
+      data = [];
+      visible = [];
+      $("results").hidden = true;
+      $("save").disabled = true;
+    }
+    function compare() {
+      hide();
+      const [a, b] = tables,
+        key = $("key").value;
+      if (!a || !b) {
+        info("Choose the second file to compare.");
+        return;
+      }
+      if (!key) {
+        info("No common column. Check the headers.", true);
+        return;
+      }
+      try {
+        const left = indexBy(a, key, "Before"),
+          right = indexBy(b, key, "After");
+        columns = [
+          key,
+          ...new Set([...a.header, ...b.header].filter((k) => k !== key)),
+        ];
+        for (const id of new Set([...left.keys(), ...right.keys()])) {
+          const old = left.get(id),
+            now = right.get(id);
+          const type = !old
+            ? "Added"
+            : !now
+              ? "Removed"
+              : columns.some((k) => old[k] !== now[k])
+                ? "Changed"
+                : "Unchanged";
+          data.push({ type, old, now });
+        }
+        info(
+          (demo ? "Demo · " : "") +
+            data.length +
+            " unique records · Export includes the current filter and search.",
+        );
+        $("results").hidden = false;
+        find.value = "";
+        filter = "Changes";
+        page = 0;
+        $("tabs").replaceChildren();
+        for (const type of categories) {
+          const b = el(
+            "button",
+            type + " " + data.filter((r) => matches(r, type)).length,
+          );
+          b.onclick = () => {
+            filter = type;
+            page = 0;
+            update();
+          };
+          $("tabs").append(b);
+        }
+        $("tabs").append(find);
+        update();
+      } catch (e) {
+        hide();
+        info(e.message, true);
+      }
+    }
+    function matches(r, f) {
+      return f === "Changes" ? r.type !== "Unchanged" : r.type === f;
+    }
+    function update() {
+      const term = find.value.toLowerCase();
+      visible = data.filter(
+        (r) =>
+          matches(r, filter) &&
+          (!term ||
+            [r.old, r.now].some(
+              (v) =>
+                v &&
+                Object.values(v).some((x) => x.toLowerCase().includes(term)),
+            )),
+      );
+      $("tabs")
+        .querySelectorAll("button")
+        .forEach(
+          (b, i) => (b.className = categories[i] === filter ? "on" : ""),
+        );
+      $("save").disabled = !visible.length;
+      render();
+    }
+    function render() {
+      const start = page * 40,
+        end = Math.min(visible.length, start + 40);
+      const head = el("tr", "");
+      for (const k of ["Status", ...columns]) head.append(el("th", k));
+      $("head").replaceChildren(head);
+      $("body").replaceChildren();
+      for (const { old, now, type } of visible.slice(start, end)) {
+        const tr = el("tr", ""),
+          label = el("td", "");
+        label.append(el("span", type, "tag " + type));
+        tr.append(label);
+        for (const k of columns) {
+          const td = el("td", ""),
+            a = old?.[k],
+            b = now?.[k];
+          if (type === "Changed" && a !== b)
+            td.append(
+              el("del", a === undefined ? "missing" : a || "empty"),
+              el("ins", b === undefined ? "missing" : b || "empty"),
+            );
+          else td.textContent = b ?? a ?? "—";
+          tr.append(td);
+        }
+        $("body").append(tr);
+      }
+      $("range").textContent = visible.length
+        ? start + 1 + "–" + end + " of " + visible.length
+        : "No matching records";
+      $("prev").disabled = !page;
+      $("next").disabled = end >= visible.length;
+      document.querySelector(".scroll").scrollTop = 0;
+    }
+    function resetKeys() {
+      const [a, b] = tables;
+      $("key").replaceChildren();
+      if (a && b)
+        for (const h of a.header)
+          if (b.header.includes(h)) $("key").append(new Option(h, h));
+      compare();
+    }
+    function quote(value) {
+      let s = value ?? "";
+      if (/^[\s]*[=+@-]/.test(s) || /^[\t\r\n]/.test(s)) s = "'" + s;
+      return '"' + s.replaceAll('"', '""') + '"';
+    }
+    $("save").onclick = () => {
+      const rows = [
+        [
+          "status",
+          "key",
+          "column",
+          "before",
+          "after",
+          "before_exists",
+          "after_exists",
+        ]
+          .map(quote)
+          .join(","),
+      ];
+      const key = $("key").value;
+      for (const { type, old, now } of visible) {
+        for (const k of columns) {
+          if (type === "Changed" && old[k] === now[k]) continue;
+          rows.push(
+            [
+              type,
+              (now || old)[key],
+              k,
+              old?.[k],
+              now?.[k],
+              String(old?.[k] !== undefined),
+              String(now?.[k] !== undefined),
+            ]
+              .map(quote)
+              .join(","),
+          );
+          if (rows.length > 150001) {
+            info("Export exceeds 150,000 fields. Narrow the filter.", true);
+            return;
+          }
+        }
+      }
+      const a = el("a", "");
+      a.href = URL.createObjectURL(
+        new Blob(["\uFEFF", rows.join("\r\n")], {
+          type: "text/csv;charset=utf-8",
+        }),
+      );
+      a.download = "rowdelta.csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    };
+    function open(i) {
+      side = i;
+      $("picker").click();
+    }
+    $("before").onclick = () => open(0);
+    $("after").onclick = () => open(1);
+    $("picker").onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const i = side;
+      e.target.value = "";
+      $("before").disabled = $("after").disabled = $("demo").disabled = true;
+      try {
+        if (f.size > 8000000) throw Error("Use a file up to 8 MB.");
+        const table = parse(
+          new TextDecoder("utf-8", { fatal: true }).decode(
+            await f.arrayBuffer(),
+          ),
+        );
+        if (demo) {
+          tables = [];
+          demo = false;
+          $("a").textContent = $("b").textContent = "Choose a CSV";
+        }
+        tables[i] = table;
+        $(i ? "b" : "a").textContent = f.name;
+        resetKeys();
+      } catch (err) {
+        info("File not loaded. " + err.message, true);
+      } finally {
+        $("before").disabled = $("after").disabled = $("demo").disabled = false;
+      }
+    };
+    $("key").onchange = compare;
+    find.oninput = () => {
+      page = 0;
+      update();
+    };
+    $("prev").onclick = () => {
+      page--;
+      render();
+    };
+    $("next").onclick = () => {
+      page++;
+      render();
+    };
+    $("demo").onclick = () => {
+      demo = true;
+      $("a").textContent = "inventory-may.csv";
+      $("b").textContent = "inventory-june.csv";
+      tables = [
+        parse(`SKU,Product,Category,Stock,Price
+P-104,Trail mug,Kitchen,38,12.00
+P-105,Field notes,Paper,60,8.00
+P-106,Linen tote,Bags,16,24.00
+P-107,Oak tray,Kitchen,8,36.00
+P-108,Studio pencil,Paper,40,4.00
+P-109,Glass bottle,Kitchen,12,16.00`),
+        parse(`SKU,Product,Category,Stock,Price
+P-105,Field notes,Paper,60,8.00
+P-104,Trail mug,Kitchen,22,14.00
+P-106,Linen tote,Bags,30,24.00
+P-109,Glass bottle,Kitchen,12,16.00
+P-108,Studio pencil,Paper,40,4.50
+P-110,Canvas pouch,Bags,25,11.00`),
+      ];
+      resetKeys();
+    };
+    $("demo").click();
+  </script>
+</html>
