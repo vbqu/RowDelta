@@ -1,8 +1,8 @@
-# RowDelta
+# CSV Diff · RowDelta
 
 **Compare two CSV exports by ID, even when the rows move.** A local utility by [vbqu](https://github.com/vbqu).
 
-[Download RowDelta](https://github.com/vbqu/RowDelta/archive/refs/heads/main.zip)
+[Download RowDelta](https://github.com/vbqu/csv-diff/archive/refs/heads/main.zip)
 
 ![Inventory comparison with old and new values highlighted](preview.png)
 
@@ -27,7 +27,7 @@ The browser test checks reordered columns, multiline text, duplicate IDs, filter
 
 ## Install or use offline
 
-Extract the [source ZIP](https://github.com/vbqu/RowDelta/archive/refs/heads/main.zip) and open **index.html** directly in a modern browser. No build step or runtime dependencies. The interface processes your files in memory. It makes no network requests.
+Extract the [source ZIP](https://github.com/vbqu/csv-diff/archive/refs/heads/main.zip) and open **index.html** directly in a modern browser. No build step or runtime dependencies. The interface processes your files in memory. It makes no network requests.
 
 On Windows, you can optionally run **Install.cmd** from the extracted folder to install a copy for your user and add a Start menu entry. The scripts are unsigned. To uninstall, delete these paths.
 
